@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A3 Adult AI - Official Web</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            background-color: #262626;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+        .header {
+            background-color: #333333;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #444;
+        }
+        .header h1 {
+            font-size: 22px;
+            color: #ff4757;
+        }
+        .header p {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 4px;
+        }
+        .chat-box {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+        .user-message {
+            align-self: flex-end;
+            background-color: #ff4757;
+            color: white;
+        }
+        .bot-message {
+            align-self: flex-start;
+            background-color: #3a3a3a;
+            color: #e0e0e0;
+        }
+        .error-message {
+            align-self: center;
+            background-color: #ff000033;
+            color: #ff6b6b;
+            font-size: 14px;
+        }
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background-color: #333;
+            gap: 10px;
+        }
+        textarea {
+            flex: 1;
+            height: 50px;
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            resize: none;
+            font-size: 14px;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #ff4757;
+        }
+        button {
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background-color: #e84118;
+        }
+        .footer {
+            background-color: #1e1e1e;
+            text-align: center;
+            padding: 8px;
+            font-size: 11px;
+            color: #777;
+            border-top: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="header">
+        <h1>A3 Adult AI</h1>
+        <p>Adult Relationships • Sexual Health • Romance</p>
+    </div>
+
+    <div class="chat-box" id="chatBox"></div>
+
+    <div class="input-area">
+        <textarea id="userInput" placeholder="Type a message... (Enter to send)"></textarea>
+        <button onclick="sendMessage()">SEND</button>
+    </div>
+
+    <div class="footer">
+        © 2026 A3 Adult AI. All rights reserved. Developed by Khant.
+    </div>
+</div>
+
+<script>
+    let conversationHistory = [];
+
+    async function sendMessage() {
+        const inputField = document.getElementById("userInput");
+        const chatBox = document.getElementById("chatBox");
+        const message = inputField.value.trim();
+
+        if (!message) return;
+
+        appendMessage(message, "user-message");
+        inputField.value = "";
+
+        try {
+            const response = await fetch("/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    message: message,
+                    history: conversationHistory
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                appendMessage(data.reply, "bot-message");
+                conversationHistory.push({ role: "user", content: message });
+                conversationHistory.push({ role: "assistant", content: data.reply });
+            } else {
+                appendMessage("Error: " + data.error, "error-message");
+            }
+        } catch (err) {
+            appendMessage("Failed to connect to server.", "error-message");
+        }
+    }
+
+    function appendMessage(text, className) {
+        const chatBox = document.getElementById("chatBox");
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `message ${className}`;
+        msgDiv.innerText = text;
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    document.getElementById("userInput").addEventListener("keydown", function(e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+</script>
+
+</body>
+</html>
